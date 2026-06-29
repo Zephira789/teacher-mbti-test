@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>教师16型职业人格测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            height: 100%;
+            background: #fff;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .page {
+            display: none;
+            width: 100%;
+            height: 100%;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .page.active {
+            display: flex;
+            flex-direction: column;
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .page.hidden {
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .option-btn.active-touch {
+            transform: scale(0.98);
+        }
+
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            background: rgba(0, 0, 0, 0.75);
+            color: #fff;
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-size: 15px;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 9999;
+            pointer-events: none;
+            max-width: 80%;
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .page-cover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .cover-icon {
+            width: 100px;
+            height: 100px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            font-size: 48px;
+        }
+
+        .cover-title {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: 2px;
+        }
+
+        .cover-subtitle {
+            font-size: 15px;
+            opacity: 0.9;
+            margin-bottom: 24px;
+        }
+
+        .cover-desc {
+            font-size: 13px;
+            opacity: 0.8;
+            line-height: 1.6;
+            margin-bottom: 40px;
+        }
+
+        .btn-primary {
+            background: #fff;
+            color: #667eea;
+            border: none;
+            padding: 14px 40px;
+            font-size: 17px;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .page-instructions {
+            padding: 30px 24px;
+            justify-content: space-between;
+        }
+
+        .page-header {
+            text-align: center;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .instructions h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 16px;
+        }
+
+        .instructions ul {
+            list-style: none;
+        }
+
+        .instructions li {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.6;
+            padding-left: 22px;
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        .instructions li::before {
+            content: '0' counter(item);
+            counter-increment: item;
+            position: absolute;
+            left: 0;
+            width: 18px;
+            height: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border-radius: 50%;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .instructions ul {
+            counter-reset: item;
+        }
+
+        .page-questions {
+            padding: 20px;
+            justify-content: space-between;
+        }
+
+        .question-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .question-progress {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 4px;
+            background: #eee;
+            border-radius: 2px;
+            margin-right: 14px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 13px;
+            color: #999;
+            min-width: 50px;
+            text-align: right;
+        }
+
+        .question-dimension {
+            font-size: 11px;
+            color: #667eea;
+            font-weight: 500;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .question-text {
+            font-size: 17px;
+            font-weight: 600;
+            color: #333;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background: #f8f9fa;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            padding: 16px;
+            font-size: 15px;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-btn:hover {
+            background: #f0f0ff;
+            border-color: #667eea;
+        }
+
+        .option-btn.selected {
+            background: linear-gradient(135deg, rgba(102,126,234,0.1) 0%, rgba(118,75,162,0.1) 100%);
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .option-btn span {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            background: #eee;
+            border-radius: 50%;
+            margin-right: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .option-btn.selected span {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 16px;
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #666;
+            border: none;
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: 500;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #eee;
+        }
+
+        .btn-secondary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .page-result {
+            padding: 20px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .result-page {
+            text-align: center;
+        }
+
+        .result-code {
+            font-size: 44px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+        }
+
+        .result-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 6px;
+        }
+
+        .result-subtitle {
+            font-size: 13px;
+            color: #999;
+            margin-bottom: 24px;
+        }
+
+        .result-dimensions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .dimension-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .dimension-item .code {
+            font-size: 22px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 3px;
+        }
+
+        .dimension-item .label {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .result-section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            text-align: left;
+        }
+
+        .result-section h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        .result-section h4::before {
+            content: '';
+            width: 3px;
+            height: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+            margin-right: 8px;
+        }
+
+        .result-section p {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .share-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            padding: 14px 40px;
+            font-size: 17px;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .share-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102,126,234,0.4);
+        }
+
+        .page-intro {
+            padding: 20px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .intro-page {
+            text-align: center;
+        }
+
+        .intro-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 16px;
+        }
+
+        .intro-section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .intro-section h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .intro-section ul {
+            list-style: none;
+        }
+
+        .intro-section li {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.6;
+            padding-left: 18px;
+            position: relative;
+            margin-bottom: 6px;
+        }
+
+        .intro-section li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .intro-ending {
+            text-align: center;
+            padding: 20px 0;
+            color: #999;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .intro-ending strong {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .footer {
+            display: none;
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                height: 100vh;
+                max-height: 800px;
+                box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+                border-radius: 20px;
+                overflow: hidden;
+                margin: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="page-cover" class="page page-cover active">
+            <div class="cover-icon">🎓</div>
+            <h1 class="cover-title">教师16型职业人格测试</h1>
+            <p class="cover-subtitle">复刻MBTI测评体系｜解锁你的专属教师身份</p>
+            <p class="cover-desc">没有标准答案、不分好坏优劣<br>只定义你真实的教育性格与专业成长底色</p>
+            <button class="btn-primary" onclick="goToPage('page-instructions')">开始测评</button>
+        </div>
+
+        <div id="page-instructions" class="page page-instructions">
+            <div class="page-header">
+                <h2 class="page-title">测评须知</h2>
+            </div>
+            <div class="instructions">
+                <h3>请认真阅读以下说明</h3>
+                <ul>
+                    <li>本题目全部为真实一线教学场景，考察你的本能职业倾向，而非"正确答案"。</li>
+                    <li>共24道单选题，每题凭第一直觉选择。</li>
+                    <li>答题结束自动生成4位字母教师人格代码+专属人物画像。</li>
+                    <li>附带专业优势、短板、教师专业发展改进方案，可直接用于课程研讨与自我复盘。</li>
+                </ul>
+            </div>
+            <button class="btn-primary" onclick="goToPage('page-questions')">正式开始</button>
+        </div>
+
+        <div id="page-questions" class="page page-questions">
+            <div class="question-card">
+                <div class="question-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <span class="progress-text" id="progress-text">1/24</span>
+                </div>
+                <div class="question-dimension" id="question-dimension">E/I 教学能量倾向</div>
+                <h3 class="question-text" id="question-text">上完公开课身心疲惫，你更愿意？</h3>
+                <div class="options" id="question-options"></div>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn-secondary" id="btn-prev" onclick="prevQuestion()" disabled>上一题</button>
+                <button class="btn-primary" id="btn-next" onclick="nextQuestion()">下一题</button>
+            </div>
+        </div>
+
+        <div id="page-result" class="page page-result">
+            <div class="result-page">
+                <div class="result-code" id="result-code">ESTJ</div>
+                <h2 class="result-title" id="result-title">秩序实干型教师</h2>
+                <p class="result-subtitle" id="result-subtitle">规整落地的职业教学实践者</p>
+                
+                <div class="result-dimensions" id="result-dimensions"></div>
+
+                <div class="result-section">
+                    <h4>身份画像</h4>
+                    <p id="result-portrait">你是课堂秩序、教学常规、教研任务最稳的执行者。务实、高效、责任心极强，擅长把复杂教学工作标准化、条理化。</p>
+                </div>
+
+                <div class="result-section">
+                    <h4>教学优势</h4>
+                    <p id="result-strengths">课堂扎实、落地性强、管理有序、执行力满分，适合带班与常规教学。</p>
+                </div>
+
+                <div class="result-section">
+                    <h4>成长短板</h4>
+                    <p id="result-weaknesses">偏重规则效率，容易忽略学生个体情绪，教学设计偏传统、创新不足。</p>
+                </div>
+
+                <div class="result-section">
+                    <h4>教师专业发展提升</h4>
+                    <p id="result-improvement">主动学习课程创生理念，适当打破固化教学经验，增加课堂开放性、探究性设计。</p>
+                </div>
+
+                <button class="share-btn" onclick="goToPage('page-intro')">查看课程使用说明</button>
+            </div>
+        </div>
+
+        <div id="page-intro" class="page page-intro">
+            <div class="intro-page">
+                <h2 class="intro-title">课程使用说明</h2>
+                
+                <div class="intro-section">
+                    <h3>本H5课程应用价值</h3>
+                    <ul>
+                        <li>适配课程知识点：教师角色认知、教师自我认同、教师专业特质、差异化专业发展。</li>
+                        <li>课堂使用场景：课前自测、课堂分组研讨、不同教师人格特质优劣辩论、期末自我职业复盘。</li>
+                        <li>创新亮点：摒弃传统对错答题，采用人格倾向测评，无标准答案、重思辨、重自我觉察、重专业成长诊断。</li>
+                        <li>资源复用性：可作为《教师专业发展》长期课堂教学资源，每学期复测追踪教师职业认知变化。</li>
+                    </ul>
+                </div>
+
+                <div class="intro-ending">
+                    <p>教育没有最好的人格</p>
+                    <p><strong>每一种特质，都可以成长为独一无二的优秀教师</strong></p>
+                </div>
+
+                <button class="btn-primary" onclick="goToPage('page-cover')">重新测评</button>
+            </div>
+        </div>
+
+        <div class="footer">
+            © 2026 教师16型职业人格测试
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { dimension: 'E/I', dimensionName: '教学能量倾向', text: '上完公开课身心疲惫，你更愿意？', options: [
+                { key: 'E', text: '找同事交流复盘、聊聊教学' },
+                { key: 'I', text: '独处安静沉淀、自己慢慢整理思路' }
+            ]},
+            { dimension: 'E/I', dimensionName: '教学能量倾向', text: '备课卡住没有思路时？', options: [
+                { key: 'E', text: '立刻找人讨论、头脑风暴' },
+                { key: 'I', text: '自己查阅资料、慢慢琢磨' }
+            ]},
+            { dimension: 'E/I', dimensionName: '教学能量倾向', text: '你教学灵感更多来自？', options: [
+                { key: 'E', text: '和学生互动、课堂现场反应' },
+                { key: 'I', text: '自我观察、长期思考积累' }
+            ]},
+            { dimension: 'E/I', dimensionName: '教学能量倾向', text: '参加校本教研你通常？', options: [
+                { key: 'E', text: '主动发言、乐于分享观点' },
+                { key: 'I', text: '默默倾听、会后独立消化' }
+            ]},
+            { dimension: 'E/I', dimensionName: '教学能量倾向', text: '工作压力大时如何回血？', options: [
+                { key: 'E', text: '和老师同伴交流、集体活动' },
+                { key: 'I', text: '独处放空、安静学习充电' }
+            ]},
+            { dimension: 'E/I', dimensionName: '教学能量倾向', text: '家校沟通你更偏好？', options: [
+                { key: 'E', text: '公开群内统一沟通' },
+                { key: 'I', text: '一对一私密单独沟通' }
+            ]},
+            { dimension: 'S/N', dimensionName: '教学设计倾向', text: '拿到新课文你的备课重心？', options: [
+                { key: 'S', text: '抓考点、重难点、考试得分点' },
+                { key: 'N', text: '抓育人价值、思维拓展、创意课堂' }
+            ]},
+            { dimension: 'S/N', dimensionName: '教学设计倾向', text: '判断一堂好课的标准？', options: [
+                { key: 'S', text: '知识点扎实、学生正确率高' },
+                { key: 'N', text: '学生被启发、课堂有生长性' }
+            ]},
+            { dimension: 'S/N', dimensionName: '教学设计倾向', text: '面对新课标改革你会？', options: [
+                { key: 'S', text: '稳妥落实基础、不出错为先' },
+                { key: 'N', text: '主动尝试大单元、项目式创新' }
+            ]},
+            { dimension: 'S/N', dimensionName: '教学设计倾向', text: '布置作业更偏好？', options: [
+                { key: 'S', text: '标准化巩固练习' },
+                { key: 'N', text: '开放性、探究性实践作业' }
+            ]},
+            { dimension: 'S/N', dimensionName: '教学设计倾向', text: '使用AI备课你的习惯？', options: [
+                { key: 'S', text: '套用成熟教案、提高效率' },
+                { key: 'N', text: '借素材重构、做个性化设计' }
+            ]},
+            { dimension: 'S/N', dimensionName: '教学设计倾向', text: '备课风格？', options: [
+                { key: 'S', text: '紧跟教参、框架规整' },
+                { key: 'N', text: '自由建构、灵活创新' }
+            ]},
+            { dimension: 'T/F', dimensionName: '育人决策倾向', text: '学生冲突犯错你优先？', options: [
+                { key: 'T', text: '厘清对错、执行班规规则' },
+                { key: 'F', text: '安抚情绪、理解背后原因' }
+            ]},
+            { dimension: 'T/F', dimensionName: '育人决策倾向', text: '评优评先名额有限你看？', options: [
+                { key: 'T', text: '量化分数、客观数据' },
+                { key: 'F', text: '进步状态、个体差异' }
+            ]},
+            { dimension: 'T/F', dimensionName: '育人决策倾向', text: '家长请求特殊照顾孩子？', options: [
+                { key: 'T', text: '坚持公平统一标准' },
+                { key: 'F', text: '适度温柔关照、人文包容' }
+            ]},
+            { dimension: 'T/F', dimensionName: '育人决策倾向', text: '学生成绩下滑你先？', options: [
+                { key: 'T', text: '分析学习方法、漏洞短板' },
+                { key: 'F', text: '关心心理状态、生活情绪' }
+            ]},
+            { dimension: 'T/F', dimensionName: '育人决策倾向', text: '学生课堂插嘴打断讲课？', options: [
+                { key: 'T', text: '先维持纪律、课后处理' },
+                { key: 'F', text: '先倾听想法、灵活接纳' }
+            ]},
+            { dimension: 'T/F', dimensionName: '育人决策倾向', text: '期末评语你侧重？', options: [
+                { key: 'T', text: '客观事实、学业表现' },
+                { key: 'F', text: '鼓励成长、人格关怀' }
+            ]},
+            { dimension: 'J/P', dimensionName: '专业成长风格', text: '新学期开始你会？', options: [
+                { key: 'J', text: '制定完整教学计划、进度规划' },
+                { key: 'P', text: '大致确定方向、随学情调整' }
+            ]},
+            { dimension: 'J/P', dimensionName: '专业成长风格', text: '公开课准备习惯？', options: [
+                { key: 'J', text: '提前完成、预留修改时间' },
+                { key: 'P', text: '临近截止集中冲刺打磨' }
+            ]},
+            { dimension: 'J/P', dimensionName: '专业成长风格', text: '遇到临时调课、突发任务？', options: [
+                { key: 'J', text: '尽量维持原有节奏' },
+                { key: 'P', text: '快速适配、灵活变通' }
+            ]},
+            { dimension: 'J/P', dimensionName: '专业成长风格', text: '教学反思习惯？', options: [
+                { key: 'J', text: '固定周期按时完成' },
+                { key: 'P', text: '有感即写、随性积累' }
+            ]},
+            { dimension: 'J/P', dimensionName: '专业成长风格', text: '教师职业规划？', options: [
+                { key: 'J', text: '清晰分期、稳步进阶' },
+                { key: 'P', text: '边走边看、顺势成长' }
+            ]},
+            { dimension: 'J/P', dimensionName: '专业成长风格', text: '长期实践作业布置？', options: [
+                { key: 'J', text: '分阶段节点、严格督促' },
+                { key: 'P', text: '给到截止时间、自由发挥' }
+            ]}
+        ];
+
+        const results = {
+            'ESTJ': { title: '秩序实干型教师', subtitle: '规整落地的职业教学实践者', portrait: '你是课堂秩序、教学常规、教研任务最稳的执行者。务实、高效、责任心极强，擅长把复杂教学工作标准化、条理化。', strengths: '课堂扎实、落地性强、管理有序、执行力满分，适合带班与常规教学。', weaknesses: '偏重规则效率，容易忽略学生个体情绪，教学设计偏传统、创新不足。', improvement: '主动学习课程创生理念，适当打破固化教学经验，增加课堂开放性、探究性设计。' },
+            'ESTP': { title: '灵动实操型教师', subtitle: '临场应变的课堂掌控者', portrait: '你反应快、课堂灵活、气场松弛，擅长接住课堂突发状况，教学真实、接地气、不死板。', strengths: '课堂氛围好、亲和力强、临场教学机智突出，学生喜欢、课堂不死板。', weaknesses: '教学缺少长期系统规划，反思沉淀不足，容易"凭感觉上课"。', improvement: '建立固定教学复盘习惯，把临场经验转化为系统化教学能力。' },
+            'ESFJ': { title: '温暖秩序型育人教师', subtitle: '温柔负责的班级守护者', portrait: '责任心极强、共情到位、擅长照顾整体班级氛围，是最受学生喜爱、家长信任的教师类型。', strengths: '育人温度足、师生关系稳定、班级凝聚力强，擅长德育与班级建设。', weaknesses: '容易过度顾及他人感受，难以坚持教学原则与评价标准。', improvement: '建立专业边界感，平衡共情与规则，强化理性教学评价能力。' },
+            'ESFP': { title: '活力感染型教师', subtitle: '课堂氛围的活力创造者', portrait: '你自带感染力，课堂生动有趣、情绪积极，擅长用热情带动学生学习状态。', strengths: '课堂趣味性强、学生参与度高、育人感染力强。', weaknesses: '教学逻辑性、系统性偏弱，容易重氛围、轻沉淀。', improvement: '加强教学目标意识、结构化备课，让热闹课堂变成有效课堂。' },
+            'ISTJ': { title: '严谨深耕型教师', subtitle: '稳扎稳打的专业深耕者', portrait: '极度认真、自律、细致，教学零敷衍，基本功扎实，是最稳妥、最靠谱的骨干教师胚子。', strengths: '备课精细、知识点扎实、严谨负责、专业基础稳固。', weaknesses: '偏保守、害怕出错，抗拒新教学模式、AI工具、课改创新。', improvement: '主动拥抱数字化教研，跳出经验舒适区，提升课程创新能力。' },
+            'ISTP': { title: '冷静理性型教学匠人', subtitle: '专注解决问题的教学技术流', portrait: '冷静、克制、擅长找问题、改问题，教学优化能力极强。', strengths: '善于复盘课堂漏洞、精准抓学情问题、教学迭代快。', weaknesses: '不擅长情感沟通、师生距离偏冷、育人温度不足。', improvement: '学习育人共情能力，平衡"技术教学"与"人文育人"。' },
+            'ISFJ': { title: '细腻守护型教师', subtitle: '温柔隐忍的默默育人者', portrait: '极度细心、体贴、包容，默默守护学生成长，是最有教育温度的教师类型。', strengths: '观察学生细微变化、耐心足、容错率高、育人细腻。', weaknesses: '容易自我消耗、不懂拒绝、缺少自我专业规划。', improvement: '建立职业边界，树立个人专业成长目标，减少内耗。' },
+            'ISFP': { title: '温柔艺术型教师', subtitle: '细腻松弛的个性化教育者', portrait: '教学温柔、松弛、尊重学生个性，不压迫、不刻板，擅长滋养学生心灵。', strengths: '尊重差异、包容个性、课堂松弛有度。', weaknesses: '规则约束力偏弱，课堂纪律容易松散，缺少强势引领。', improvement: '强化课堂管控力，做到温柔而有力量。' },
+            'ENTJ': { title: '领航引领型名师型教师', subtitle: '天生的教研领导者', portrait: '格局大、目标强、敢创新、敢改革，具备骨干教师、学科带头人潜质。', strengths: '擅长课程改革、课题研究、教研带队、教学设计创新。', weaknesses: '节奏过快、要求过高，容易忽略学生与同伴的接受节奏。', improvement: '兼顾落地性，平衡创新改革与常规教学。' },
+            'ENTP': { title: '创意革新型教师', subtitle: '脑洞极强的课堂创新者', portrait: '思维活跃、不循规蹈矩，擅长新式课堂、项目式教学、跨学科设计。', strengths: '课堂新颖、思维开放、教学创意无穷。', weaknesses: '稳定性不足、容易跳跃、基础落实偏弱。', improvement: '创新落地化，让创意课堂兼顾基础知识达标。' },
+            'ENFJ': { title: '感召引领型育人名师', subtitle: '擅长点亮学生的教育引领者', portrait: '共情强、格局大、擅长育人引导、价值引领，是天生的优秀德育教师、班主任。', strengths: '擅长育人、价值塑造、班风建设、学生心理引导。', weaknesses: '容易过度共情、自我压力大、过度承担学生情绪。', improvement: '建立教师专业心理边界，适度自我抽离。' },
+            'ENFP': { title: '灵感治愈型教师', subtitle: '温暖灵动的成长陪伴者', portrait: '灵感丰富、温暖松弛、善于鼓励，能唤醒学生自信与热爱。', strengths: '课堂灵动、育人治愈、擅长激发学生内驱力。', weaknesses: '计划性偏弱、容易拖延、体系感不足。', improvement: '强化教学规划、教研沉淀、结构化备课。' },
+            'INTJ': { title: '思辨学者型教师', subtitle: '深度理性的教研思考者', portrait: '逻辑极强、爱钻研、善反思，具备极强的学术教研、课题研究潜力。', strengths: '教学有深度、善于思辨、教研能力突出。', weaknesses: '偏理性高冷、课堂亲和力不足、落地不够通俗。', improvement: '增强课堂通俗表达、师生互动温度。' },
+            'INTP': { title: '理论钻研型教师', subtitle: '爱思考、爱探究的教学研究者', portrait: '喜欢琢磨教育理论、钻研教学逻辑，擅长深度教学与思维课堂。', strengths: '思维深度高、擅长思维教学、教研反思质量高。', weaknesses: '实操落地偏慢、课堂执行偏弱。', improvement: '强化教学实操能力，理论结合课堂落地。' },
+            'INFJ': { title: '理想治愈型教师', subtitle: '心怀教育理想的精神育人者', portrait: '教育初心纯粹、共情深刻、擅长学生心灵滋养与成长引导。', strengths: '育人层次高、价值引领强、极具教育情怀。', weaknesses: '容易理想主义、与现实教学产生落差、易倦怠。', improvement: '平衡教育理想与现实教学，建立长期职业成长体系。' },
+            'INFP': { title: '温柔理想型教师', subtitle: '纯粹柔软的教育初心者', portrait: '温柔、真诚、尊重生命、热爱教育本身，是最纯粹的育人型教师。', strengths: '极度尊重学生、包容、温柔、育人纯粹。', weaknesses: '执行力偏弱、边界模糊、职业容易迷茫。', improvement: '建立职业目标与教学秩序感，温柔且坚定成长。' }
+        };
+
+        let currentQuestion = 0;
+        let answers = {};
+        let startX = 0;
+        let startY = 0;
+
+        function goToPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+                page.classList.add('hidden');
+            });
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.classList.remove('hidden');
+                setTimeout(() => {
+                    targetPage.classList.add('active');
+                }, 50);
+                if (pageId === 'page-questions') {
+                    showQuestion(0);
+                }
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function showQuestion(index) {
+            currentQuestion = index;
+            const question = questions[index];
+            
+            document.getElementById('progress-fill').style.width = `${((index + 1) / questions.length) * 100}%`;
+            document.getElementById('progress-text').textContent = `${index + 1}/${questions.length}`;
+            document.getElementById('question-dimension').textContent = `${question.dimension} ${question.dimensionName}`;
+            document.getElementById('question-text').textContent = question.text;
+            
+            const optionsContainer = document.getElementById('question-options');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `option-btn ${answers[index] === option.key ? 'selected' : ''}`;
+                btn.innerHTML = `<span>${option.key}</span>${option.text}`;
+                btn.onclick = () => selectOption(index, option.key);
+                btn.addEventListener('touchstart', (e) => {
+                    btn.classList.add('active-touch');
+                }, { passive: true });
+                btn.addEventListener('touchend', () => {
+                    btn.classList.remove('active-touch');
+                }, { passive: true });
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('btn-prev').disabled = index === 0;
+            document.getElementById('btn-next').textContent = index === questions.length - 1 ? '查看结果' : '下一题';
+            
+            window.scrollTo(0, 0);
+        }
+
+        function selectOption(index, key) {
+            answers[index] = key;
+            showQuestion(index);
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                showQuestion(currentQuestion - 1);
+            }
+        }
+
+        function nextQuestion() {
+            if (!answers[currentQuestion]) {
+                showToast('请选择一个选项');
+                return;
+            }
+            if (currentQuestion < questions.length - 1) {
+                showQuestion(currentQuestion + 1);
+            } else {
+                calculateResult();
+            }
+        }
+
+        function calculateResult() {
+            const scores = { 'E': 0, 'I': 0, 'S': 0, 'N': 0, 'T': 0, 'F': 0, 'J': 0, 'P': 0 };
+            questions.forEach((q, idx) => {
+                const answer = answers[idx];
+                if (answer) scores[answer]++;
+            });
+
+            const resultCode = [
+                scores['E'] >= scores['I'] ? 'E' : 'I',
+                scores['S'] >= scores['N'] ? 'S' : 'N',
+                scores['T'] >= scores['F'] ? 'T' : 'F',
+                scores['J'] >= scores['P'] ? 'J' : 'P'
+            ].join('');
+
+            showResult(resultCode);
+        }
+
+        function showResult(code) {
+            const result = results[code];
+            if (!result) {
+                showToast('无法生成结果，请重试');
+                return;
+            }
+
+            document.getElementById('result-code').textContent = code;
+            document.getElementById('result-title').textContent = result.title;
+            document.getElementById('result-subtitle').textContent = result.subtitle;
+            document.getElementById('result-portrait').textContent = result.portrait;
+            document.getElementById('result-strengths').textContent = result.strengths;
+            document.getElementById('result-weaknesses').textContent = result.weaknesses;
+            document.getElementById('result-improvement').textContent = result.improvement;
+
+            const dimLabels = { 'E': '外向汲取', 'I': '内向自省', 'S': '务实落地', 'N': '创意建构', 'T': '理性规则', 'F': '共情关怀', 'J': '规划秩序', 'P': '灵活应变' };
+            const dimNames = ['教学能量', '教学设计', '育人决策', '专业成长'];
+            
+            const dimensionsContainer = document.getElementById('result-dimensions');
+            dimensionsContainer.innerHTML = '';
+            code.split('').forEach((c, idx) => {
+                const item = document.createElement('div');
+                item.className = 'dimension-item';
+                item.innerHTML = `<div class="code">${c}</div><div class="label">${dimNames[idx]}<br>${dimLabels[c]}</div>`;
+                dimensionsContainer.appendChild(item);
+            });
+
+            goToPage('page-result');
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 10);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    document.body.removeChild(toast);
+                }, 300);
+            }, 2000);
+        }
+
+        function initTouchSwipe() {
+            const container = document.querySelector('.container');
+            
+            container.addEventListener('touchstart', (e) => {
+                startX = e.touches[0].clientX;
+                startY = e.touches[0].clientY;
+            }, { passive: true });
+
+            container.addEventListener('touchend', (e) => {
+                const endX = e.changedTouches[0].clientX;
+                const endY = e.changedTouches[0].clientY;
+                const diffX = endX - startX;
+                const diffY = endY - startY;
+
+                if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 50) {
+                    const activePage = document.querySelector('.page.active');
+                    if (activePage) {
+                        const pageId = activePage.id;
+                        
+                        if (diffX < 0 && pageId === 'page-questions') {
+                            nextQuestion();
+                        } else if (diffX > 0 && pageId === 'page-questions' && currentQuestion > 0) {
+                            prevQuestion();
+                        }
+                    }
+                }
+            }, { passive: true });
+        }
+
+        function preventDefaultTouch(e) {
+            if (e.touches.length === 1) {
+                const touch = e.touches[0];
+                const target = document.elementFromPoint(touch.clientX, touch.clientY);
+                const scrollable = target.closest('.page-result, .page-intro');
+                if (!scrollable) {
+                    e.preventDefault();
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initTouchSwipe();
+            document.querySelector('.container').addEventListener('touchmove', preventDefaultTouch, { passive: false });
+            
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowLeft') {
+                    const activePage = document.querySelector('.page.active');
+                    if (activePage && activePage.id === 'page-questions' && currentQuestion > 0) {
+                        prevQuestion();
+                    }
+                } else if (e.key === 'ArrowRight' || e.key === 'Enter') {
+                    const activePage = document.querySelector('.page.active');
+                    if (activePage && activePage.id === 'page-questions') {
+                        nextQuestion();
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
